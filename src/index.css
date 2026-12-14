@@ -1,0 +1,7 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap');
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#090909;color:#f4f1ed;font-family:Inter,Arial,sans-serif}
+button{font:inherit}
+button:focus-visible{outline:2px solid #e3b64b;outline-offset:4px}
+::selection{background:#a20e17;color:white}
