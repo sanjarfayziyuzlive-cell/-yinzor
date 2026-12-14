@@ -1,13 +1,22 @@
 import { useState, useEffect } from 'react';
+import { onAuthStateChanged } from 'firebase/auth';
 import { ref, set, update, onValue } from 'firebase/database';
 import { db, auth, loginGuest } from '../lib/firebase';
 import './KitobMafiyasi.css';
 
 export default function KitobMafiyasi({ profile, onNeedProfile, onBack }) {
-  const [mode, setMode] = useState('');
-  const [code, setCode] = useState('');
+  const inviteCode = new URLSearchParams(window.location.search)
+    .get('room')?.trim().toUpperCase() || '';
+
+  const [mode, setMode] = useState(() =>
+    inviteCode ? 'join' :
+    localStorage.getItem('oyinzor_mafia_room') ? 'created' : ''
+  );
+  const [code, setCode] = useState(inviteCode);
   const [players, setPlayers] = useState(8);
-  const [roomCode, setRoomCode] = useState('');
+  const [roomCode, setRoomCode] = useState(() =>
+    localStorage.getItem('oyinzor_mafia_room') || ''
+  );
   const [message, setMessage] = useState('');
   const [isReady, setIsReady] = useState(false);
   const [members, setMembers] = useState({});
@@ -34,28 +43,42 @@ export default function KitobMafiyasi({ profile, onNeedProfile, onBack }) {
   useEffect(() => {
     if (mode !== 'created' || !roomCode) return;
 
-    const roomRef = ref(db, `rooms/${roomCode}`);
+    let unsubscribeRoom;
 
-    const unsubscribe = onValue(
-      roomRef,
-      snapshot => {
-        if (!snapshot.exists()) {
-          setMessage('Xona topilmadi yoki yopilgan.');
-          return;
-        }
+    const unsubscribeAuth = onAuthStateChanged(auth, user => {
+      if (!user) {
+        loginGuest().catch(error => {
+          setMessage('Hisobga ulanish xatosi: ' + error.message);
+        });
+        return;
+      }
 
-        const data = snapshot.val();
-        setMembers(data.members || {});
-        setRoomMax(data.maxPlayers || 8);
-        setHost(data.host || '');
-        setIsReady(
-          Boolean(data.members?.[auth.currentUser?.uid]?.ready)
-        );
-      },
-      error => setMessage('Ulanish xatosi: ' + error.message)
-    );
+      if (unsubscribeRoom) unsubscribeRoom();
 
-    return () => unsubscribe();
+      const roomRef = ref(db, `rooms/${roomCode}`);
+
+      unsubscribeRoom = onValue(
+        roomRef,
+        snapshot => {
+          if (!snapshot.exists()) {
+            setMessage('Xona topilmadi yoki yopilgan.');
+            return;
+          }
+
+          const data = snapshot.val();
+          setMembers(data.members || {});
+          setRoomMax(data.maxPlayers || 8);
+          setHost(data.host || '');
+          setIsReady(Boolean(data.members?.[user.uid]?.ready));
+        },
+        error => setMessage('Ulanish xatosi: ' + error.message)
+      );
+    });
+
+    return () => {
+      unsubscribeAuth();
+      if (unsubscribeRoom) unsubscribeRoom();
+    };
   }, [mode, roomCode]);
 
   async function createRoom() {
@@ -80,6 +103,7 @@ export default function KitobMafiyasi({ profile, onNeedProfile, onBack }) {
         }
       });
 
+      localStorage.setItem('oyinzor_mafia_room', newCode);
       setRoomCode(newCode);
       setRoomMax(players);
       setMode('created');
@@ -130,6 +154,7 @@ export default function KitobMafiyasi({ profile, onNeedProfile, onBack }) {
         memberData(uid)
       );
 
+      localStorage.setItem('oyinzor_mafia_room', cleanCode);
       setRoomCode(cleanCode);
       setMode('created');
       setMessage('Xonaga muvaffaqiyatli qo‘shildingiz!');

@@ -81,7 +81,9 @@ function RankingPage() {
 }
 
 function App() {
-  const [page, setPage] = useState('home');
+  const [page, setPage] = useState(
+    new URLSearchParams(window.location.search).has('room') ? 'mafia' : 'home'
+  );
   const [profileOpen, setProfileOpen] = useState(false);
   const [profile, setProfile] = useState(savedProfile);
   const [editing, setEditing] = useState(!savedProfile());
