@@ -1,0 +1,253 @@
+import { useState } from 'react';
+import './KitobMafiyasi.css';
+
+export default function KitobMafiyasi({ profile, onNeedProfile, onBack }) {
+  const [mode, setMode] = useState('');
+  const [code, setCode] = useState('');
+  const [players, setPlayers] = useState(8);
+  const [roomCode, setRoomCode] = useState('');
+  const [message, setMessage] = useState('');
+  const [isReady, setIsReady] = useState(false);
+
+  function createRoom() {
+    if (!profile) {
+      setMessage('Avval O‘YINZOR profilingizni yarating.');
+      return;
+    }
+
+    const newCode = Math.random().toString(36).slice(2, 8).toUpperCase();
+    setRoomCode(newCode);
+    setIsReady(false);
+    setMode('created');
+    setMessage('Xona kodi yaratildi. Onlayn ulanish server sozlangach ishlaydi.');
+  }
+
+  async function invite() {
+    const link = `${window.location.origin}/?room=${roomCode}`;
+    const text = `KITOB MAFIYASI\nXona kodi: ${roomCode}\n${link}`;
+
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'KITOB MAFIYASI', text });
+      } catch {}
+    } else {
+      try {
+        await navigator.clipboard.writeText(text);
+        setMessage('Taklif matni nusxalandi.');
+      } catch {
+        setMessage(text);
+      }
+    }
+  }
+
+  function joinRoom() {
+    if (!profile) {
+      setMessage('Avval profilingizni yarating.');
+      return;
+    }
+
+    if (code.trim().length !== 6) {
+      setMessage('6 belgili xona kodini kiriting.');
+      return;
+    }
+
+    setMessage('Xona kodi qabul qilindi. Haqiqiy ulanish uchun Firebase serverini sozlash kerak.');
+  }
+
+  return (
+    <div className="mafia-page">
+      <div className="mafia-top">
+        <button onClick={onBack}>← ORTGA</button>
+        <span>OYINZOR <i>/</i> MAXFIY MAYDON</span>
+        <div className="mafia-online"><span /> O‘YIN</div>
+      </div>
+
+      <header className="mafia-heading">
+        <div className="mafia-emblem">♜</div>
+        <div className="mafia-label">OYINZOR ORIGINAL · 001</div>
+        <h1>KITOB <span>MAFIYASI</span></h1>
+        <p>Har bir so‘z ortida sir yashiringan.</p>
+        <div className="mafia-tags">
+          <span>5–10 O‘YINCHI</span>
+          <span>MAXFIY ROLLAR</span>
+          <span>MANTIQ VA STRATEGIYA</span>
+        </div>
+      </header>
+
+      <div className="mafia-content">
+        <section className="mafia-profile">
+          <div className="mafia-avatar">
+            {profile?.avatar
+              ? <img src={profile.avatar} alt="Profil rasmi" />
+              : <span>{profile?.fullName?.charAt(0)?.toUpperCase() || '♙'}</span>}
+          </div>
+          <div className="mafia-player-info">
+            <small>SIZNING PROFILINGIZ</small>
+            <b>{profile?.fullName || 'Profil mavjud emas'}</b>
+            {profile?.username && <span>@{profile.username}</span>}
+          </div>
+          {profile && <div className="profile-ready">● TAYYOR</div>}
+        </section>
+
+        {!profile ? (
+          <section className="mafia-no-profile">
+            <div>♙</div>
+            <h2>AVVAL PROFIL YARATING</h2>
+            <p>O‘yinga kirish uchun O‘YINZOR profilingiz kerak.</p>
+            <button className="mafia-submit" onClick={onNeedProfile}>
+              PROFIL YARATISH ↗
+            </button>
+          </section>
+        ) : (
+          <>
+            <div className="mafia-section-title">
+              <span>01</span>
+              <div>
+                <b>O‘YIN MAYDONI</b>
+                <small>Yangi xona oching yoki mavjud xonaga qo‘shiling.</small>
+              </div>
+            </div>
+
+            <div className="mafia-actions">
+              <button
+                className={`mafia-choice ${mode === 'create' ? 'active' : ''}`}
+                onClick={() => { setMode('create'); setMessage(''); }}
+              >
+                <div className="choice-top"><span>♜</span><small>01 / YARATISH</small></div>
+                <h2>YANGI XONA</h2>
+                <p>O‘zingiz xona egasi bo‘ling va do‘stlaringizni taklif qiling.</p>
+                <div className="choice-bottom">XONA YARATISH <b>↗</b></div>
+              </button>
+
+              <button
+                className={`mafia-choice ${mode === 'join' ? 'active' : ''}`}
+                onClick={() => { setMode('join'); setMessage(''); }}
+              >
+                <div className="choice-top"><span>⌕</span><small>02 / QO‘SHILISH</small></div>
+                <h2>XONAGA KIRISH</h2>
+                <p>Do‘stingiz yuborgan maxsus kod orqali xonaga qo‘shiling.</p>
+                <div className="choice-bottom">KODNI KIRITISH <b>↗</b></div>
+              </button>
+            </div>
+
+            {mode === 'create' && (
+              <section className="mafia-form">
+                <div className="form-heading">
+                  <span>♜</span>
+                  <div><b>YANGI O‘YIN XONASI</b><small>O‘yinchilar sonini belgilang.</small></div>
+                </div>
+                <label>O‘YINCHILAR SONI</label>
+                <select value={players} onChange={e => setPlayers(Number(e.target.value))}>
+                  {[5, 6, 7, 8, 9, 10].map(n => (
+                    <option key={n} value={n}>{n} NAFAR O‘YINCHI</option>
+                  ))}
+                </select>
+                <div className="mafia-hint">Xonada {players} nafar ishtirokchi bo‘ladi.</div>
+                <button className="mafia-submit" onClick={createRoom}>XONA YARATISH ↗</button>
+              </section>
+            )}
+
+            {mode === 'join' && (
+              <section className="mafia-form">
+                <div className="form-heading">
+                  <span>⌕</span>
+                  <div><b>XONAGA QO‘SHILISH</b><small>Taklif kodini kiriting.</small></div>
+                </div>
+                <label>6 BELGILI XONA KODI</label>
+                <input
+                  value={code}
+                  onChange={e => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
+                  placeholder="ABC123"
+                  maxLength={6}
+                />
+                <button className="mafia-submit" onClick={joinRoom}>KODNI TEKSHIRISH ↗</button>
+              </section>
+            )}
+
+            {mode === 'created' && (
+              <section className="lobby">
+                <div className="lobby-heading">
+                  <div>
+                    <small>MAXFIY O‘YIN MAYDONI</small>
+                    <h2>O‘YIN <span>LOBBISI</span></h2>
+                  </div>
+                  <span className="lobby-status">KUTILMOQDA</span>
+                </div>
+
+                <div className="lobby-code">
+                  <div>
+                    <small>XONA KODI</small>
+                    <strong>{roomCode}</strong>
+                  </div>
+                  <button onClick={invite}>TAKLIF ↗</button>
+                </div>
+
+                <div className="lobby-count">
+                  <b>ISHTIROKCHILAR</b>
+                  <span>1 / {players}</span>
+                </div>
+
+                <div className="lobby-slots">
+                  <div className="lobby-player">
+                    <div className="lobby-player-avatar">
+                      {profile?.avatar
+                        ? <img src={profile.avatar} alt="" />
+                        : (profile?.fullName?.charAt(0)?.toUpperCase() || '♙')}
+                    </div>
+                    <div className="lobby-player-name">
+                      <b>{profile?.fullName || 'Mezbon'}</b>
+                      <small>@{profile?.username || 'mezbon'} · XONA EGASI</small>
+                    </div>
+                    <span className="lobby-player-ready">
+                      {isReady ? 'TAYYOR' : 'KUTMOQDA'}
+                    </span>
+                  </div>
+
+                  {Array.from({ length: players - 1 }, (_, i) => (
+                    <div className="lobby-empty-slot" key={i}>
+                      <span>＋</span>
+                      <small>O‘YINCHI {i + 2}</small>
+                      <i>BO‘SH JOY</i>
+                    </div>
+                  ))}
+                </div>
+
+                <button
+                  className={`lobby-ready ${isReady ? 'is-ready' : ''}`}
+                  onClick={() => setIsReady(!isReady)}
+                >
+                  {isReady ? '✓  TAYYORLIK BEKOR QILISH' : 'MEN TAYYORMAN'}
+                </button>
+
+                <button
+                  className="lobby-start"
+                  disabled
+                  title="Onlayn lobby uchun Firebase ulanishi kerak"
+                >
+                  O‘YINNI BOSHLASH
+                </button>
+
+                <p className="lobby-info">
+                  O‘yin boshlanishi uchun kamida 5 nafar ishtirokchi kerak.
+                  Hozircha lobby faqat ushbu qurilmada ishlaydi.
+                </p>
+              </section>
+            )}
+          </>
+        )}
+
+        {message && <div className="mafia-message">{message}</div>}
+
+        <div className="mafia-rules">
+          <div className="rules-icon">✦</div>
+          <div>
+            <b>O‘YIN QOIDALARI</b>
+            <p>Ishtirokchilar maxfiy rollarga ega bo‘ladi. Kitobxonlar bir xil adabiy mavzuni biladi, Qora muqovalar esa uni topishga urinadi. Muhokama va yashirin ovoz berish orqali g‘olib aniqlanadi.</p>
+          </div>
+        </div>
+
+        <div className="mafia-footer">OYINZOR ORIGINAL <span>·</span> 001</div>
+      </div>
+    </div>
+  );
+}

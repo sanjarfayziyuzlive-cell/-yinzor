@@ -1,18 +1,94 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import KitobMafiyasi from './games/KitobMafiyasi.jsx';
 import './App.css';
 
-const games = [
-  { id: 'mafia', number: '01', name: 'KITOB MAFIYASI', type: 'PSIXOLOGIK JANG', desc: 'So‘zlaringga ishonishadimi? Har bir dalil hayotingni saqlab qolishi mumkin.', icon: '▤', theme: 'library', status: 'ONLINE' },
-  { id: 'detective', number: '02', name: 'DETEKTIV', type: 'SIRLI TERGOV', desc: 'Jinoyat izlarini top. Haqiqat ko‘pincha eng qorong‘i joyda yashirinadi.', icon: '⌕', theme: 'detective', status: 'ONLINE' },
-  { id: 'mind', number: '03', name: 'AQL MAYDONI', type: 'INTELLEKTUAL SINOV', desc: 'Mantiqingni sinovdan o‘tkaz. Har bir xato qimmatga tushadi.', icon: '◉', theme: 'mind', status: 'ONLINE' },
-  { id: 'empire', number: '04', name: 'IMPERIYA', type: 'STRATEGIK JANG', desc: 'Taxt uchun kurash. Ishonch, xiyonat va hokimiyat.', icon: '♜', theme: 'empire', status: 'TEZ KUNDA' },
-  { id: 'crazy', number: '05', name: 'TELBA BELLASHUV', type: 'SHAFQATSIZ BELLASHUV', desc: 'Chegaralaringni unut. Bu yerda faqat kuchlilar qoladi.', icon: '⚔', theme: 'crazy', status: 'TEZ KUNDA' },
-];
+const savedProfile = () => {
+  try {
+    return JSON.parse(localStorage.getItem('oyinzor_profile')) || null;
+  } catch {
+    return null;
+  }
+};
+
+
+function RankingPage() {
+  const [players, setPlayers] = useState([]);
+
+  useEffect(() => {
+    try {
+      const data = JSON.parse(localStorage.getItem('oyinzor_leaderboard')) || [];
+      setPlayers(
+        data
+          .filter(p => p && p.username)
+          .sort((a, b) => (b.points || 0) - (a.points || 0))
+          .slice(0, 10)
+      );
+    } catch {
+      setPlayers([]);
+    }
+  }, []);
+
+  return (
+    <section className="inner-page ranking-page">
+      <span className="eyebrow">OYINZOR ORIGINAL</span>
+      <h1>O‘YINCHILAR <span>REYTINGI</span></h1>
+      <p className="ranking-description">
+        Eng yaxshi natija ko‘rsatgan o‘yinchilar.
+      </p>
+
+      <div className="ranking-board">
+        <div className="ranking-board-head">
+          <b>TOP 10</b>
+          <span>O‘YIN NATIJALARI</span>
+        </div>
+
+        {players.length === 0 ? (
+          <div className="ranking-empty">
+            <div>♜</div>
+            <h2>REYTING HOZIRCHA BO‘SH</h2>
+            <p>Birinchi o‘yinlar yakunlangach, natijalar shu yerda ko‘rinadi.</p>
+          </div>
+        ) : (
+          players.map((player, index) => (
+            <div className="ranking-player" key={player.username}>
+              <div className="ranking-place">
+                {String(index + 1).padStart(2, '0')}
+              </div>
+              <div className="ranking-avatar">
+                {player.avatar
+                  ? <img src={player.avatar} alt="" />
+                  : (player.fullName || player.username).charAt(0).toUpperCase()}
+              </div>
+              <div className="ranking-player-info">
+                <b>{player.fullName || player.username}</b>
+                <span>@{player.username} · {player.games || 0} ta o‘yin</span>
+              </div>
+              <div className="ranking-points">
+                <b>{player.points || 0}</b>
+                <span>BALL</span>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      <div className="ranking-note">
+        Reyting faqat o‘yinlarda yig‘ilgan ballar asosida hisoblanadi.
+        Profilning boshlang‘ich 100 reyting bali bu jadvalga qo‘shilmaydi.
+      </div>
+    </section>
+  );
+}
 
 function App() {
   const [page, setPage] = useState('home');
   const [profileOpen, setProfileOpen] = useState(false);
-  const [loggedIn, setLoggedIn] = useState(false);
+  const [profile, setProfile] = useState(savedProfile);
+  const [editing, setEditing] = useState(!savedProfile());
+  const [fullName, setFullName] = useState(profile?.fullName || '');
+  const [username, setUsername] = useState(profile?.username || '');
+  const [avatar, setAvatar] = useState(profile?.avatar || '');
+  const [notice, setNotice] = useState('');
 
   const go = (p) => {
     setPage(p);
@@ -20,41 +96,97 @@ function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const saveProfile = (e) => {
+    e.preventDefault();
+
+    if (!fullName.trim() || !username.trim()) {
+      setNotice('Ism va foydalanuvchi nomini kiriting.');
+      return;
+    }
+
+    const cleanUsername = username.trim().replace(/^@/, '');
+
+    if (!/^[a-zA-Z0-9_]{3,20}$/.test(cleanUsername)) {
+      setNotice('Username 3–20 belgi, faqat harf, raqam va _ bo‘lsin.');
+      return;
+    }
+
+    const data = {
+      fullName: fullName.trim(),
+      username: cleanUsername,
+      avatar
+    };
+
+    localStorage.setItem('oyinzor_profile', JSON.stringify(data));
+    setProfile(data);
+    setEditing(false);
+    setNotice('Profil muvaffaqiyatli saqlandi!');
+  };
+
+  const chooseAvatar = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      setNotice('Faqat rasm tanlang.');
+      return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      setNotice('Rasm hajmi 2 MB dan oshmasin.');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => setAvatar(reader.result);
+    reader.readAsDataURL(file);
+  };
+
+  const avatarView = (large = false) => (
+    <div className={`avatar ${large ? 'large' : ''}`}>
+      {avatar
+        ? <img src={avatar} alt="Profil rasmi" />
+        : profile?.fullName?.charAt(0)?.toUpperCase() || '♙'}
+    </div>
+  );
+
   return (
     <div className="app">
+
       <header className="topbar">
         <button className="brand" onClick={() => go('home')}>
-          O‘YIN<span>ZOR</span><small>O‘YINLAR MAYDONI</small>
+          O‘YIN<span>ZOR</span>
+          <small>O‘YINLAR OLAMI</small>
         </button>
 
         <nav className="desktop-nav">
-          <button className={page === 'home' ? 'active' : ''} onClick={() => go('home')}>BOSH SAHIFA</button>
-          <button className={page === 'games' ? 'active' : ''} onClick={() => go('games')}>O‘YINLAR</button>
-          <button className={page === 'ranking' ? 'active' : ''} onClick={() => go('ranking')}>REYTING</button>
-          <button className={page === 'vip' ? 'active' : ''} onClick={() => go('vip')}>VIP CLUB</button>
+          <button onClick={() => go('home')}>BOSH SAHIFA</button>
+          <button onClick={() => go('ranking')}>REYTING</button>
+          <button onClick={() => go('vip')}>VIP CLUB</button>
         </nav>
 
         <div className="profile-area">
           <button className="profile-trigger" onClick={() => setProfileOpen(!profileOpen)}>
-            <span className="avatar">{loggedIn ? 'O' : '↗'}</span>
-            <span>{loggedIn ? 'O‘YINCHI' : 'KIRISH'}</span>
-            <span className="arrow">⌄</span>
+            {avatarView()}
+            <span>{profile ? profile.fullName.split(' ')[0] : 'KIRISH'}</span>
+            <span>⌄</span>
           </button>
+
           {profileOpen && (
             <div className="profile-menu">
               <div className="menu-heading">SHAXSIY KABINET</div>
-              {loggedIn ? (
+              {profile ? (
                 <>
-                  <button onClick={() => go('profile')}>♙ Mening profilim</button>
-                  <button onClick={() => go('vip')}>♛ VIP maqomim</button>
-                  <button onClick={() => go('settings')}>⚙ Sozlamalar</button>
-                  <button onClick={() => { setLoggedIn(false); setProfileOpen(false); }}>↪ Chiqish</button>
+                  <button onClick={() => go('profile')}>MENING PROFILIM</button>
+                  <button onClick={() => go('vip')}>VIP MAQOMIM</button>
                 </>
               ) : (
-                <>
-                  <p>O‘yinlarga qo‘shilish uchun profilingizga kiring.</p>
-                  <button className="menu-login" onClick={() => { setLoggedIn(true); setProfileOpen(false); go('profile'); }}>KIRISH / RO‘YXATDAN O‘TISH</button>
-                </>
+                <button onClick={() => {
+                  setEditing(true);
+                  go('profile');
+                }}>
+                  PROFIL YARATISH
+                </button>
               )}
             </div>
           )}
@@ -62,74 +194,203 @@ function App() {
       </header>
 
       <main>
-        {page === 'home' && <>
-          <section className="hero">
-            <div className="hero-overlay"></div>
-            <div className="hero-content">
-              <div className="eyebrow"><span className="red-dot"></span> BU YERDA HECH KIMGA ISHONMA</div>
-              <h1>QO‘RQUVNI<br />YENG. <span>O‘YINNI</span><br />BOSHLA.</h1>
-              <p>Sirlar, strategiyalar va kutilmagan burilishlar olamiga sho‘ng‘i. O‘zingni sinashga jur’ating yetadimi?</p>
-              <div className="hero-actions">
-                <button className="primary-btn" onClick={() => go('games')}>O‘YINNI BOSHLA <span>→</span></button>
-                <button className="outline-btn" onClick={() => go('ranking')}>REYTINGNI KO‘RISH</button>
+        {page === 'home' && (
+          <>
+            <section className="hero">
+              <div className="hero-backdrop"></div>
+              <div className="hero-content">
+                <div className="eyebrow">
+                  <span className="live-dot"></span>
+                  O‘YINZOR ORIGINAL • 001
+                </div>
+
+                <h1>HAR BIR<br/>KITOBNING<br/><span>SIRI BOR.</span></h1>
+
+                <p>
+                  Haqiqat va yolg‘on orasidagi chegara juda nozik.
+                  Sirlarni ochishga tayyormisan?
+                </p>
+
+                <button className="primary-btn" onClick={() => go('mafia')}>
+                  <span>O‘YINGA KIRISH</span>
+                  <b>↗</b>
+                </button>
+
+                <div className="hero-meta">
+                  <span>01 — MAXFIY MAYDON</span>
+                  <span>PSIXOLOGIK STRATEGIYA</span>
+                </div>
               </div>
-              <div className="hero-foot"><span>01 / 05</span><span className="hero-line"></span><span>O‘YINZOR OLAMIGA KIRISH</span></div>
-            </div>
-            <div className="hero-warning"> <span>!</span> O‘YIN BOSHLANDI. ORTGA QAYTISH YO‘Q.</div>
+
+              <div className="book-scene">
+                <div className="scene-glow"></div>
+                <div className="book-shadow"></div>
+                <div className="mystery-book">
+                  <div className="book-cover">
+                    <div className="book-border">
+                      <span className="book-mark">✦</span>
+                      <div className="book-symbol">♜</div>
+                      <div className="book-title">MAXFIY<br/>JILD</div>
+                      <div className="book-subtitle">O‘YINZOR • 001</div>
+                      <span className="book-mark bottom-mark">✦</span>
+                    </div>
+                  </div>
+                  <div className="book-pages"></div>
+                </div>
+                <div className="scene-caption">SIRLI ARXIV</div>
+              </div>
+
+              <div className="hero-number">NO. 001</div>
+            </section>
+
+            <section className="status-strip">
+              <div><span className="strip-label">PLATFORMA</span><b>OYINZOR</b></div>
+              <div><span className="strip-label">ASOSIY O‘YIN</span><b>01 / 01</b></div>
+              <div><span className="strip-label">MAYDON</span><b className="online">● ONLAYN</b></div>
+            </section>
+
+            <section className="vip-banner">
+              <div className="vip-emblem">♛</div>
+              <div className="vip-text">
+                <span>MAXSUS A’ZOLIK</span>
+                <h2>VIP CLUB</h2>
+                <p>Maxsus maqom. Yangi imkoniyatlar.</p>
+              </div>
+              <button onClick={() => go('vip')}>BATAFSIL ↗</button>
+            </section>
+          </>
+        )}
+
+        {page === 'mafia' && <KitobMafiyasi profile={profile} onNeedProfile={() => go('profile')} onBack={() => go('home')} />}
+
+        {page === 'vip' && (
+          <section className="inner-page">
+            <div className="vip-emblem big">♛</div>
+            <span className="eyebrow">MAXSUS A’ZOLIK</span>
+            <h1>VIP <span>CLUB</span></h1>
+            <p>OYINZOR premium a'zoligi va maxsus imkoniyatlar.</p>
+            <div className="coming-panel">VIP OBUNA TIZIMI TAYYORLANMOQDA</div>
           </section>
+        )}
 
-          <section className="stats">
-            <div><strong>05</strong><span>O‘YINLAR</span></div>
-            <div><strong>∞</strong><span>IMKONIYATLAR</span></div>
-            <div><strong>01</strong><span>G‘ALABA EGASI</span></div>
-            <div><strong className="green">●</strong><span>MAYDON HOLATI</span></div>
+        {page === 'ranking' && (
+          <section className="inner-page">
+            <span className="eyebrow">ENG KUCHLI O‘YINCHILAR</span>
+            <h1>O‘YINCHILAR <span>REYTINGI</span></h1>
+            <div className="coming-panel">REYTING TIZIMI TEZ KUNDA</div>
           </section>
+        )}
 
-          <section className="section games-section">
-            <div className="section-top">
-              <div><div className="eyebrow">QORONG‘ULIKKA QADAM QO‘Y</div><h2>O‘YINLAR <span>MAYDONI</span></h2></div>
-              <button className="text-link" onClick={() => go('games')}>BARCHASINI KO‘RISH ↗</button>
-            </div>
-            <div className="game-grid">
-              {games.map(game => <GameCard key={game.id} game={game} onClick={() => go(game.id)} />)}
-            </div>
+        {page === 'profile' && (
+          <section className="inner-page profile-page">
+            <span className="eyebrow">O‘YINZOR • SHAXSIY KABINET</span>
+            <h1>MENING <span>PROFILIM</span></h1>
+
+            {editing || !profile ? (
+              <form className="profile-card" onSubmit={saveProfile}>
+                <label className="avatar-upload">
+                  {avatar
+                    ? <img src={avatar} alt="Tanlangan avatar" />
+                    : <span>♙</span>}
+                  <small>RASМ TANLASH +</small>
+                  <input type="file" accept="image/*" onChange={chooseAvatar} />
+                </label>
+
+                <label className="profile-label">ISM VA FAMILIYA</label>
+                <input
+                  className="profile-input"
+                  value={fullName}
+                  onChange={e => setFullName(e.target.value)}
+                  placeholder="Masalan: Ali Valiyev"
+                  maxLength={40}
+                />
+
+                <label className="profile-label">FOYDALANUVCHI NOMI</label>
+                <div className="username-field">
+                  <span>@</span>
+                  <input
+                    value={username}
+                    onChange={e => setUsername(e.target.value)}
+                    placeholder="username"
+                    maxLength={20}
+                  />
+                </div>
+
+                <button className="profile-save" type="submit">
+                  PROFILNI SAQLASH ↗
+                </button>
+
+                {profile && (
+                  <button
+                    type="button"
+                    className="profile-cancel"
+                    onClick={() => {
+                      setFullName(profile.fullName);
+                      setUsername(profile.username);
+                      setAvatar(profile.avatar || '');
+                      setEditing(false);
+                      setNotice('');
+                    }}
+                  >
+                    BEKOR QILISH
+                  </button>
+                )}
+                {notice && <p className="profile-notice">{notice}</p>}
+              </form>
+            ) : (
+              <div className="profile-card profile-view">
+                {avatarView(true)}
+                <h2>{profile.fullName}</h2>
+                <p className="profile-username">@{profile.username}</p>
+                <div className="profile-stats">
+                  <div><b>100</b><span>REYTING</span></div>
+                  <div><b>0</b><span>O‘YINLAR</span></div>
+                  <div><b>10</b><span>BOSHLANG‘ICH BALL</span></div>
+                </div>
+                <button
+                  className="profile-save"
+                  onClick={() => {
+                    setFullName(profile.fullName);
+                    setUsername(profile.username);
+                    setAvatar(profile.avatar || '');
+                    setEditing(true);
+                    setNotice('');
+                  }}
+                >
+                  PROFILNI TAHRIRLASH
+                </button>
+                {notice && <p className="profile-notice">{notice}</p>}
+              </div>
+            )}
           </section>
-
-          <section className="vip-banner">
-            <div className="vip-symbol">♛</div>
-            <div><div className="eyebrow gold">MAXSUS TAKLIF • FAQAT TANLANGANLAR UCHUN</div><h2>ODDIY O‘YINCHI BO‘LIB QOLMA.</h2><p>VIP CLUB bilan maxsus imkoniyatlar va yopiq o‘yinlar olamiga kir.</p></div>
-            <button className="vip-button" onClick={() => go('vip')}>VIP CLUB <span>→</span></button>
-          </section>
-        </>}
-
-        {page === 'games' && <section className="section page-section"><div className="eyebrow">SENING SINOVING SHU YERDA</div><h2>BARCHA <span>O‘YINLAR</span></h2><p className="page-intro">O‘zingga mos sinovni tanla. Har bir maydonning o‘z qonunlari bor.</p><div className="game-grid">{games.map(game => <GameCard key={game.id} game={game} onClick={() => go(game.id)} />)}</div></section>}
-
-        {games.some(g => g.id === page) && <section className="game-detail page-section">
-          <div className="eyebrow">O‘YINZOR / O‘YINLAR / {games.find(g => g.id === page).name}</div>
-          <div className="detail-panel"><div className="detail-icon">{games.find(g => g.id === page).icon}</div><h1>{games.find(g => g.id === page).name}</h1><p>{games.find(g => g.id === page).desc}</p><div className="detail-status">{games.find(g => g.id === page).status}</div><button className="primary-btn" onClick={() => alert('O‘yin xonalari tez orada ishga tushadi.')}>XONAGA KIRISH →</button></div>
-          <button className="text-link" onClick={() => go('games')}>← O‘YINLARGA QAYTISH</button>
-        </section>}
-
-        {page === 'vip' && <section className="vip-page page-section"><div className="eyebrow gold">YOPIQ KLUB • MAXSUS MAQOM</div><div className="vip-crown">♛</div><h1>VIP <span>CLUB</span></h1><p>Oddiy chegaralardan tashqariga chiq. Maxsus imkoniyatlar dunyosiga qadam qo‘y.</p><div className="vip-benefits"><div>♛ <b>VIP BELGISI</b><small>Profilingda maxsus maqom</small></div><div>◆ <b>MAXSUS O‘YINLAR</b><small>Yopiq o‘yin maydonlari</small></div><div>★ <b>EKSKLYUZIV BONUSLAR</b><small>Maxsus sovg‘alar va tadbirlar</small></div></div><div className="price-note">VIP obuna narxlari va to‘lov tizimi tayyorlanmoqda.</div><button className="vip-button" onClick={() => alert('VIP obuna imkoniyati tez orada ishga tushadi.')}>VIP HAQIDA BATAFSIL →</button></section>}
-
-        {page === 'ranking' && <section className="page-section"><div className="eyebrow">ENG KUCHLILAR MAYDONI</div><h2>O‘YINCHILAR <span>REYTINGI</span></h2><div className="empty-panel">🏆<h3>REYTING TEZ ORADA</h3><p>G‘alabalaringni qo‘lga kirit. Eng kuchlilar shu yerda ko‘rinadi.</p></div></section>}
-
-        {page === 'profile' && <section className="page-section"><div className="eyebrow">SHAXSIY HUDUD</div><h2>MENING <span>PROFILIM</span></h2><div className="empty-panel"><div className="large-avatar">O</div><h3>O‘YINCHI PROFILI</h3><p>Akkaunt statistikasi, g‘alabalar va yutuqlar shu yerda ko‘rsatiladi.</p><span className="status-pill">ODDIY A’ZO</span></div></section>}
-
-        {page === 'settings' && <section className="page-section"><div className="eyebrow">SHAXSIY HUDUD</div><h2>PROFIL <span>SOZLAMALARI</span></h2><div className="empty-panel"><p>Profil sozlamalari tez orada qo‘shiladi.</p></div></section>}
+        )}
       </main>
 
-      <footer><div className="brand">O‘YIN<span>ZOR</span></div><p>QO‘RQUV. STRATEGIYA. G‘ALABA.</p><small>© 2026 O‘YINZOR. BARCHA HUQUQLAR HIMOYALANGAN.</small></footer>
+      <footer>
+        <div className="footer-brand">O‘YIN<span>ZOR</span></div>
+        <p>STRATEGIYA • SIR • G‘ALABA</p>
+        <small>© 2026 O‘YINZOR</small>
+      </footer>
+
+      <nav className="mobile-nav">
+        <button className={page === 'home' ? 'selected' : ''} onClick={() => go('home')}>
+          <span>⌂</span>ASOSIY
+        </button>
+        <button className={page === 'mafia' ? 'selected' : ''} onClick={() => go('mafia')}>
+          <span>♜</span>O‘YIN
+        </button>
+        <button className={page === 'ranking' ? 'selected' : ''} onClick={() => go('ranking')}>
+          <span>♙</span>REYTING
+        </button>
+        <button className={page === 'vip' ? 'selected' : ''} onClick={() => go('vip')}>
+          <span>♛</span>VIP
+        </button>
+        <button className={page === 'profile' ? 'selected' : ''} onClick={() => go('profile')}>
+          <span>◯</span>PROFIL
+        </button>
+      </nav>
     </div>
   );
-}
-
-function GameCard({ game, onClick }) {
-  return <button className={`game-card ${game.theme}`} onClick={onClick}>
-    <div className="card-top"><span>{game.number} / O‘YIN</span><span className={game.status === 'ONLINE' ? 'online' : 'soon'}>● {game.status}</span></div>
-    <div className="game-icon">{game.icon}</div>
-    <div className="game-info"><small>{game.type}</small><h3>{game.name}</h3><p>{game.desc}</p><span className="card-enter">MAYDONGA KIRISH ↗</span></div>
-  </button>;
 }
 
 export default App;

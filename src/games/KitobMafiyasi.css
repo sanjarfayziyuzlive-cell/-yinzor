@@ -1,0 +1,798 @@
+.mafia-page {
+  min-height:100vh;
+  padding:20px 5% 65px;
+  color:#f4edf0;
+  background:
+    radial-gradient(ellipse at 50% 15%,#6e142733,transparent 42%),
+    radial-gradient(ellipse at 0% 65%,#3a101c55,transparent 35%),
+    linear-gradient(180deg,#080709,#10090d 55%,#080709);
+  font-family:inherit;
+}
+
+.mafia-top {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding-bottom:17px;
+  border-bottom:1px solid #47202d;
+  color:#a99199;
+  font-size:10px;
+  letter-spacing:2px;
+}
+
+.mafia-top button {
+  padding:9px 14px;
+  color:#e9dce1;
+  background:#160e13;
+  border:1px solid #51303b;
+  cursor:pointer;
+}
+
+.mafia-top i {
+  color:#d12f4d;
+  font-style:normal;
+}
+
+.mafia-online {
+  color:#d5b8c1;
+  font-size:9px;
+}
+
+.mafia-online span {
+  display:inline-block;
+  width:6px;
+  height:6px;
+  margin-right:5px;
+  border-radius:50%;
+  background:#e43d59;
+  box-shadow:0 0 12px #e43d59;
+}
+
+.mafia-heading {
+  position:relative;
+  text-align:center;
+  padding:75px 0 55px;
+  overflow:hidden;
+}
+
+.mafia-heading:before {
+  content:"";
+  position:absolute;
+  width:320px;
+  height:320px;
+  top:-170px;
+  left:50%;
+  transform:translateX(-50%);
+  border-radius:50%;
+  background:#a21d3820;
+  filter:blur(50px);
+  pointer-events:none;
+}
+
+.mafia-emblem {
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:88px;
+  height:88px;
+  margin:0 auto 25px;
+  color:#f05a73;
+  font-size:49px;
+  background:linear-gradient(145deg,#35101c,#10090e);
+  border:1px solid #873147;
+  box-shadow:0 0 45px #b5234030,inset 0 0 25px #a51e3425;
+}
+
+.mafia-label {
+  color:#dc526a;
+  font-size:9px;
+  letter-spacing:5px;
+}
+
+.mafia-heading h1 {
+  margin:17px 0;
+  font:900 clamp(43px,8vw,82px)/.92 'Barlow Condensed',sans-serif;
+  letter-spacing:2px;
+  text-shadow:0 8px 35px #000;
+}
+
+.mafia-heading h1 span {
+  display:block;
+  color:#d33350;
+}
+
+.mafia-heading p {
+  color:#b5a0a7;
+  font-size:13px;
+  letter-spacing:.5px;
+}
+
+.mafia-tags {
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:27px;
+}
+
+.mafia-tags span {
+  padding:8px 12px;
+  color:#c9aeb7;
+  background:#160d12;
+  border:1px solid #492331;
+  font-size:8px;
+  letter-spacing:1px;
+}
+
+.mafia-content {
+  max-width:900px;
+  margin:auto;
+}
+
+.mafia-profile {
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:16px 18px;
+  background:linear-gradient(110deg,#211018,#100b0f);
+  border:1px solid #512535;
+  box-shadow:0 12px 35px #0005;
+}
+
+.mafia-avatar {
+  display:grid;
+  place-items:center;
+  flex-shrink:0;
+  width:48px;
+  height:48px;
+  overflow:hidden;
+  color:#f17b90;
+  background:#391421;
+  border:1px solid #773247;
+  font-size:23px;
+}
+
+.mafia-avatar img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.mafia-player-info {
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  min-width:0;
+}
+
+.mafia-player-info small {
+  color:#bc7182;
+  font-size:8px;
+  letter-spacing:2px;
+}
+
+.mafia-player-info b {
+  color:#f5e9ed;
+  font-size:13px;
+}
+
+.mafia-player-info span {
+  color:#9d7d87;
+  font-size:10px;
+}
+
+.profile-ready {
+  margin-left:auto;
+  color:#e36a80;
+  font-size:9px;
+  letter-spacing:1px;
+}
+
+.mafia-section-title {
+  display:flex;
+  align-items:center;
+  gap:14px;
+  margin:42px 0 20px;
+}
+
+.mafia-section-title > span {
+  color:#ed4965;
+  font:700 34px 'Barlow Condensed',sans-serif;
+}
+
+.mafia-section-title div {
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+}
+
+.mafia-section-title b {
+  font-size:12px;
+  letter-spacing:2px;
+}
+
+.mafia-section-title small {
+  color:#a18b93;
+  font-size:10px;
+}
+
+.mafia-actions {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+}
+
+.mafia-choice {
+  min-height:195px;
+  padding:22px;
+  text-align:left;
+  color:#eee5e9;
+  background:
+    linear-gradient(145deg,#28121b,#100b0f);
+  border:1px solid #522735;
+  cursor:pointer;
+  transition:background .2s,border-color .2s;
+}
+
+.mafia-choice:hover,
+.mafia-choice.active {
+  background:linear-gradient(145deg,#421725,#170c12);
+  border-color:#d23a57;
+}
+
+.choice-top {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+
+.choice-top span {
+  color:#ec526d;
+  font-size:28px;
+}
+
+.choice-top small {
+  color:#a27b87;
+  font-size:8px;
+  letter-spacing:2px;
+}
+
+.mafia-choice h2 {
+  margin:23px 0 8px;
+  font:800 25px 'Barlow Condensed',sans-serif;
+  letter-spacing:1px;
+}
+
+.mafia-choice p {
+  max-width:280px;
+  min-height:36px;
+  color:#b09da4;
+  font-size:11px;
+  line-height:1.7;
+}
+
+.choice-bottom {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:18px;
+  padding-top:12px;
+  color:#e34c67;
+  border-top:1px solid #512635;
+  font-size:9px;
+  letter-spacing:1px;
+}
+
+.choice-bottom b {
+  font-size:15px;
+}
+
+.mafia-form,
+.mafia-created,
+.mafia-no-profile {
+  margin-top:20px;
+  padding:25px;
+  background:linear-gradient(145deg,#24121a,#100b0f);
+  border:1px solid #653044;
+  box-shadow:0 15px 40px #0005;
+}
+
+.form-heading {
+  display:flex;
+  align-items:center;
+  gap:14px;
+  margin-bottom:25px;
+}
+
+.form-heading > span {
+  display:grid;
+  place-items:center;
+  width:43px;
+  height:43px;
+  color:#f16b80;
+  background:#3b1421;
+  font-size:24px;
+}
+
+.form-heading div {
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+}
+
+.form-heading b {
+  font-size:12px;
+  letter-spacing:1.5px;
+}
+
+.form-heading small {
+  color:#a38b94;
+  font-size:10px;
+}
+
+.mafia-form label {
+  display:block;
+  margin-bottom:10px;
+  color:#d19aa7;
+  font-size:9px;
+  letter-spacing:2px;
+}
+
+.mafia-form input,
+.mafia-form select {
+  width:100%;
+  min-height:49px;
+  padding:13px 15px;
+  color:#f6edf0;
+  background:#0b090c;
+  border:1px solid #57303c;
+  outline:none;
+  font-size:13px;
+}
+
+.mafia-form input:focus,
+.mafia-form select:focus {
+  border-color:#df405e;
+}
+
+.mafia-form input::placeholder {
+  color:#806c74;
+}
+
+.mafia-hint {
+  margin-top:10px;
+  color:#a18c94;
+  font-size:10px;
+}
+
+.mafia-submit {
+  width:100%;
+  min-height:47px;
+  margin-top:18px;
+  padding:13px;
+  color:#fff;
+  background:#a5223e;
+  border:1px solid #d13b58;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1.5px;
+  cursor:pointer;
+  transition:background .2s;
+}
+
+.mafia-submit:hover {
+  background:#c12d4b;
+}
+
+.mafia-created {
+  text-align:center;
+}
+
+.created-symbol {
+  display:grid;
+  place-items:center;
+  width:48px;
+  height:48px;
+  margin:0 auto 15px;
+  color:#f16b80;
+  border:1px solid #81354a;
+  background:#351421;
+  font-size:23px;
+}
+
+.mafia-created > small {
+  color:#c28d9a;
+  font-size:9px;
+  letter-spacing:3px;
+}
+
+.mafia-created strong {
+  display:block;
+  margin:15px 0;
+  color:#f05a72;
+  font:900 39px 'Barlow Condensed',sans-serif;
+  letter-spacing:8px;
+}
+
+.mafia-created p {
+  color:#b29da5;
+  font-size:11px;
+}
+
+.mafia-message {
+  margin-top:16px;
+  padding:13px 15px;
+  color:#f0b0bc;
+  background:#30131e;
+  border:1px solid #773348;
+  font-size:11px;
+  line-height:1.6;
+  overflow-wrap:anywhere;
+}
+
+.mafia-no-profile {
+  text-align:center;
+}
+
+.mafia-no-profile > div {
+  color:#e34b67;
+  font-size:38px;
+}
+
+.mafia-no-profile h2 {
+  font:800 23px 'Barlow Condensed',sans-serif;
+}
+
+.mafia-no-profile p {
+  color:#b09ba3;
+  font-size:11px;
+}
+
+.mafia-rules {
+  display:flex;
+  gap:15px;
+  margin-top:35px;
+  padding:20px;
+  background:#110c10;
+  border:1px solid #422430;
+}
+
+.rules-icon {
+  color:#e94c68;
+  font-size:23px;
+}
+
+.mafia-rules b {
+  color:#e5d0d7;
+  font-size:10px;
+  letter-spacing:2px;
+}
+
+.mafia-rules p {
+  margin:8px 0 0;
+  color:#a8959c;
+  font-size:11px;
+  line-height:1.8;
+}
+
+.mafia-footer {
+  margin-top:50px;
+  color:#80636e;
+  text-align:center;
+  font-size:9px;
+  letter-spacing:3px;
+}
+
+.mafia-footer span {
+  color:#d33a57;
+}
+
+@media(max-width:600px) {
+  .mafia-page {
+    padding:14px 5% 50px;
+  }
+
+  .mafia-top {
+    font-size:8px;
+    letter-spacing:1px;
+  }
+
+  .mafia-heading {
+    padding:48px 0 34px;
+  }
+
+  .mafia-emblem {
+    width:68px;
+    height:68px;
+    font-size:37px;
+  }
+
+  .mafia-label {
+    letter-spacing:3px;
+  }
+
+  .mafia-heading h1 {
+    font-size:48px;
+  }
+
+  .mafia-tags {
+    gap:6px;
+  }
+
+  .mafia-tags span {
+    padding:7px;
+    font-size:7px;
+  }
+
+  .mafia-actions {
+    grid-template-columns:1fr;
+  }
+
+  .mafia-choice {
+    min-height:175px;
+  }
+
+  .mafia-form,
+  .mafia-created,
+  .mafia-no-profile {
+    padding:18px;
+  }
+
+  .mafia-profile {
+    padding:13px;
+    gap:10px;
+  }
+}
+
+/* CINEMATIC GAME LOBBY */
+
+.lobby {
+  margin-top:22px;
+  padding:24px;
+  background:
+    radial-gradient(ellipse at 50% 0%,#8d1e3520,transparent 55%),
+    #100b0f;
+  border:1px solid #633044;
+  box-shadow:0 18px 55px #0008;
+}
+
+.lobby-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  padding-bottom:20px;
+  border-bottom:1px solid #45212d;
+}
+
+.lobby-heading small,
+.lobby-code small {
+  color:#b77989;
+  font-size:8px;
+  letter-spacing:2px;
+}
+
+.lobby-heading h2 {
+  margin:8px 0 0;
+  font:900 29px 'Barlow Condensed',sans-serif;
+  letter-spacing:1px;
+}
+
+.lobby-heading h2 span {
+  color:#e04460;
+}
+
+.lobby-status {
+  padding:7px 10px;
+  color:#e5a0ad;
+  background:#32121e;
+  border:1px solid #703044;
+  font-size:8px;
+  letter-spacing:1px;
+}
+
+.lobby-code {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin:20px 0;
+  padding:16px;
+  background:#1a0e14;
+  border:1px solid #512432;
+}
+
+.lobby-code div {
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+
+.lobby-code strong {
+  color:#f05b75;
+  font:900 30px 'Barlow Condensed',sans-serif;
+  letter-spacing:6px;
+}
+
+.lobby-code button {
+  padding:11px 16px;
+  color:white;
+  background:#98213c;
+  border:1px solid #c63b58;
+  font-size:9px;
+  cursor:pointer;
+}
+
+.lobby-count {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin:24px 0 13px;
+}
+
+.lobby-count b {
+  color:#e6d3da;
+  font-size:10px;
+  letter-spacing:2px;
+}
+
+.lobby-count span {
+  color:#e45b73;
+  font-size:11px;
+}
+
+.lobby-slots {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:9px;
+}
+
+.lobby-player,
+.lobby-empty-slot {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+  min-height:65px;
+  padding:10px;
+  background:#1a1015;
+  border:1px solid #45232e;
+}
+
+.lobby-player {
+  grid-column:1/-1;
+  border-color:#80364a;
+}
+
+.lobby-player-avatar {
+  display:grid;
+  place-items:center;
+  flex-shrink:0;
+  width:39px;
+  height:39px;
+  overflow:hidden;
+  color:#f08a9b;
+  background:#401624;
+  border:1px solid #854055;
+}
+
+.lobby-player-avatar img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.lobby-player-name {
+  display:flex;
+  flex:1;
+  flex-direction:column;
+  gap:5px;
+  min-width:0;
+}
+
+.lobby-player-name b {
+  overflow:hidden;
+  color:#f0e3e7;
+  font-size:11px;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.lobby-player-name small {
+  color:#a78b95;
+  font-size:8px;
+}
+
+.lobby-player-ready {
+  color:#e5a1ad;
+  font-size:8px;
+  white-space:nowrap;
+}
+
+.lobby-empty-slot {
+  color:#8d727c;
+}
+
+.lobby-empty-slot span {
+  display:grid;
+  place-items:center;
+  width:28px;
+  height:28px;
+  flex-shrink:0;
+  color:#c84b65;
+  background:#29121b;
+  font-size:18px;
+}
+
+.lobby-empty-slot small {
+  flex:1;
+  font-size:8px;
+}
+
+.lobby-empty-slot i {
+  color:#745762;
+  font-size:7px;
+  font-style:normal;
+}
+
+.lobby-ready,
+.lobby-start {
+  width:100%;
+  min-height:46px;
+  margin-top:15px;
+  padding:12px;
+  color:white;
+  background:#97213c;
+  border:1px solid #c53a57;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1px;
+  cursor:pointer;
+}
+
+.lobby-ready.is-ready {
+  color:#f3dce2;
+  background:#26321e;
+  border-color:#607c4b;
+}
+
+.lobby-start {
+  margin-top:9px;
+  color:#927d85;
+  background:#21171c;
+  border-color:#49313a;
+  cursor:not-allowed;
+  opacity:.7;
+}
+
+.lobby-info {
+  margin:15px 0 0;
+  color:#a18b94;
+  font-size:10px;
+  line-height:1.8;
+  text-align:center;
+}
+
+@media(max-width:500px) {
+  .lobby {
+    padding:16px;
+  }
+
+  .lobby-slots {
+    grid-template-columns:1fr;
+  }
+
+  .lobby-player {
+    grid-column:auto;
+  }
+
+  .lobby-empty-slot {
+    min-height:55px;
+  }
+
+  .lobby-code strong {
+    font-size:26px;
+    letter-spacing:4px;
+  }
+}
