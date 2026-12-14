@@ -19,6 +19,7 @@ export default function KitobMafiyasi({ profile, onNeedProfile, onBack }) {
   );
   const [message, setMessage] = useState('');
   const [isReady, setIsReady] = useState(false);
+  const [gameStarted, setGameStarted] = useState(false);
   const [members, setMembers] = useState({});
   const [roomMax, setRoomMax] = useState(8);
   const [host, setHost] = useState('');
@@ -69,6 +70,7 @@ export default function KitobMafiyasi({ profile, onNeedProfile, onBack }) {
           setMembers(data.members || {});
           setRoomMax(data.maxPlayers || 8);
           setHost(data.host || '');
+          setGameStarted(Boolean(data.gameStarted));
           setIsReady(Boolean(data.members?.[user.uid]?.ready));
         },
         error => setMessage('Ulanish xatosi: ' + error.message)
@@ -98,6 +100,7 @@ export default function KitobMafiyasi({ profile, onNeedProfile, onBack }) {
         host: uid,
         maxPlayers: players,
         createdAt: Date.now(),
+        gameStarted: false,
         members: {
           [uid]: memberData(uid)
         }
@@ -177,6 +180,27 @@ export default function KitobMafiyasi({ profile, onNeedProfile, onBack }) {
       );
     } catch (error) {
       setMessage('Tayyorlikni yangilashda xatolik: ' + error.message);
+    }
+  }
+
+  async function startGame() {
+    if (!isHost || gameStarted) return;
+
+    const list = Object.values(members);
+    if (list.length < 5) {
+      setMessage('O‘yinni boshlash uchun kamida 5 nafar o‘yinchi kerak.');
+      return;
+    }
+    if (list.length > roomMax || !list.every(player => player.ready)) {
+      setMessage('Barcha o‘yinchilar tayyor bo‘lishi kerak.');
+      return;
+    }
+
+    try {
+      await set(ref(db, `rooms/${roomCode}/gameStarted`), true);
+      setMessage('O‘yin boshlandi!');
+    } catch (error) {
+      setMessage('O‘yinni boshlashda xatolik: ' + error.message);
     }
   }
 
@@ -364,8 +388,12 @@ export default function KitobMafiyasi({ profile, onNeedProfile, onBack }) {
                   {isReady ? '✓  TAYYORLIK BEKOR QILISH' : 'MEN TAYYORMAN'}
                 </button>
 
-                <button className="lobby-start" disabled>
-                  O‘YINNI BOSHLASH
+                <button
+                  className="lobby-start"
+                  onClick={startGame}
+                  disabled={!isHost || gameStarted || memberList.length < 5 || memberList.length > roomMax || !memberList.every(([, player]) => player.ready)}
+                >
+                  {gameStarted ? 'O‘YIN BOSHLANDI' : 'O‘YINNI BOSHLASH'}
                 </button>
 
                 <p className="lobby-info">

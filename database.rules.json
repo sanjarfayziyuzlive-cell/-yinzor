@@ -12,6 +12,9 @@
             ".write": "auth != null && auth.uid == $uid && root.child('rooms').child($code).exists()",
             ".validate": "newData.hasChildren(['name','username','avatar','ready']) && newData.child('name').isString() && newData.child('username').isString() && newData.child('avatar').isString() && newData.child('ready').isBoolean()"
           }
+        },
+        "gameStarted": {
+          ".write": "auth != null && root.child('rooms').child($code).child('host').val() == auth.uid && newData.isBoolean()"
         }
       }
     }
